@@ -1,0 +1,1 @@
+{ "name": "tdp-app", "private": true, "scripts": { "dev": "pnpm -r --parallel dev", "build": "pnpm -r build", "test": "pnpm -r test" } }

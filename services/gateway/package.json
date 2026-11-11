@@ -1,0 +1,1 @@
+{ "name": "@tdp/gateway", "type": "module", "scripts": { "dev": "tsx src/index.ts", "build": "tsc -p ." }, "dependencies": { "fastify": "^5", "@fastify/cors": "^10", "@fastify/http-proxy": "^10" }, "devDependencies": { "tsx": "^4", "typescript": "^5", "@types/node": "^22" } }
