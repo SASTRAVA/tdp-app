@@ -1,0 +1,59 @@
+{
+  "_note": "Three ready-to-seed S2 cadre survey templates. Question types: single, multi, number, text, gps, photo. required=true blocks submission.",
+  "templates": [
+    {
+      "id": "tpl-household-baseline",
+      "name": "Household Cadre Baseline",
+      "points": 25,
+      "description": "One per household, booth-level master data. Cadre-set.",
+      "questions": [
+        {"id": "hh_size", "type": "number", "label": "Total members in household", "required": true, "min": 1, "max": 20},
+        {"id": "voters", "type": "number", "label": "How many are registered voters?", "required": true, "min": 0, "max": 20},
+        {"id": "head_name", "type": "text", "label": "Head of household name", "required": true},
+        {"id": "phone", "type": "text", "label": "Contact mobile number", "required": false},
+        {"id": "leaning", "type": "single", "label": "Household leaning", "required": true,
+         "options": ["Strong TDP", "Lean TDP", "Undecided", "Lean opposition", "Strong opposition"]},
+        {"id": "prior_support", "type": "single", "label": "Who did the household vote for last election?", "required": false,
+         "options": ["TDP", "YSRCP", "JSP", "BJP", "Congress", "Other", "Prefer not to say"]},
+        {"id": "welfare_cards", "type": "multi", "label": "Welfare schemes household currently receives", "required": false,
+         "options": ["Amma Vodi", "Rythu Bharosa", "Aarogyasri", "Pension", "Housing", "None"]},
+        {"id": "top_issue", "type": "text", "label": "Biggest local issue in one line", "required": false},
+        {"id": "gps", "type": "gps", "label": "Household location", "required": true, "max_accuracy_m": 50},
+        {"id": "photo", "type": "photo", "label": "Household / doorstep photo", "required": true}
+      ]
+    },
+    {
+      "id": "tpl-org-structure",
+      "name": "Org Structure & Strength",
+      "points": 25,
+      "description": "Polling of booth/mandal committee structure. Org survey.",
+      "questions": [
+        {"id": "booth_id", "type": "text", "label": "Booth number", "required": true},
+        {"id": "committee_exists", "type": "single", "label": "Does this booth have an active committee?", "required": true,
+         "options": ["Yes, fully functional", "Yes, but incomplete", "No"]},
+        {"id": "president", "type": "text", "label": "Booth committee president (name + membership ID)", "required": false},
+        {"id": "active_cadel", "type": "number", "label": "Active cadres who did field work this month", "required": true, "min": 0},
+        {"id": "vacancies", "type": "multi", "label": "Positions currently vacant", "required": false,
+         "options": ["President", "Secretary", "Youth wing", "Mahila wing", "Cell convener", "None"]},
+        {"id": "meetings", "type": "number", "label": "Committee meetings held in last 90 days", "required": false, "min": 0, "max": 30},
+        {"id": "gaps", "type": "text", "label": "Biggest organizational gap here", "required": false}
+      ]
+    },
+    {
+      "id": "tpl-booth-pulse",
+      "name": "Booth Issue Pulse (weekly)",
+      "points": 15,
+      "description": "Short recurring pulse to keep contact data fresh and catch sentiment shifts.",
+      "questions": [
+        {"id": "mood", "type": "single", "label": "Overall household mood toward TDP this week", "required": true,
+         "options": ["Improving", "Same", "Worsening"]},
+        {"id": "new_issue", "type": "single", "label": "Any new grievance raised?", "required": true,
+         "options": ["Yes", "No"]},
+        {"id": "grievance_detail", "type": "text", "label": "If yes, describe", "required": false},
+        {"id": "rival_activity", "type": "single", "label": "Opposition activity seen in booth?", "required": false,
+         "options": ["None", "Door-to-door", "Rally/event", "Wall posters/media", "Cash/gifts reported"]},
+        {"id": "gps", "type": "gps", "label": "Visit location", "required": true, "max_accuracy_m": 50}
+      ]
+    }
+  ]
+}

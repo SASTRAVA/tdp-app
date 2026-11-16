@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDP Digital Ecosystem</title>
+<style>
+  :root {
+    --navy: #0a1128; --navy2: #122045; --panel: #16224a; --gold: #f2b632; --gold2: #ffcf5c;
+    --ink: #e8ecf8; --muted: #8b96b8; --ok: #3ecf8e; --warn: #f2b632; --bad: #ff6b6b; --line: #26325c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--gold2); text-decoration: none; }
+  .topbar { display: flex; align-items: center; gap: 18px; padding: 10px 22px; background: var(--navy2); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  .brand { font-weight: 800; letter-spacing: .5px; color: var(--gold); font-size: 17px; }
+  .brand span { color: var(--ink); font-weight: 500; }
+  .topbar nav a { color: var(--muted); padding: 6px 10px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+  .topbar nav a.active, .topbar nav a:hover { color: var(--ink); background: #1b2a5e; }
+  .who { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+  .who b { color: var(--gold2); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 22px 80px; }
+  h1 { font-size: 24px; margin-bottom: 6px; } h2 { font-size: 18px; margin: 18px 0 8px; }
+  .sub { color: var(--muted); margin-bottom: 18px; font-size: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  button { background: var(--gold); color: #1a1400; border: 0; border-radius: 10px; padding: 9px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  button.ghost { background: transparent; color: var(--gold2); border: 1px solid var(--gold); }
+  button:disabled { opacity: .5; cursor: default; }
+  input, select, textarea { background: #0d1631; border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: 14px; width: 100%; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .pill.ok { background: #0e3b2c; color: var(--ok); } .pill.warn { background: #3b2e0e; color: var(--warn); }
+  .pill.bad { background: #3b1414; color: var(--bad); } .pill.mut { background: #1b2450; color: var(--muted); }
+  .tl { border-left: 2px solid var(--line); margin-left: 8px; padding-left: 18px; }
+  .tl .ev { margin-bottom: 14px; position: relative; }
+  .tl .ev::before { content: ""; position: absolute; left: -24px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .tl .date { color: var(--gold2); font-weight: 700; font-size: 13px; }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+  .chat { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
+  .msg { background: #1b2a5e; border-radius: 12px; padding: 8px 12px; max-width: 78%; }
+  .msg.mine { align-self: flex-end; background: var(--gold); color: #1a1400; }
+  .msg .from { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+  .msg.mine .from { color: #5a4400; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid #1d2952; }
+  .big { font-size: 34px; font-weight: 800; color: var(--gold); }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .err { color: var(--bad); font-size: 13px; margin-top: 6px; min-height: 18px; }
+  .authbox { max-width: 420px; margin: 8vh auto; }
+  .hidden { display: none; }
+  .kpi { text-align: center; padding: 18px; }
+  .srcnote { font-size: 12px; color: var(--muted); border-left: 3px solid var(--gold); padding-left: 8px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="topbar hidden" id="topbar">
+  <div class="brand">TDP <span>· Digital Ecosystem</span></div>
+  <nav>
+    <a href="#/history" data-nav>History</a>
+    <a href="#/elections" data-nav>Elections</a>
+    <a href="#/surveys" data-nav>Surveys</a>
+    <a href="#/points" data-nav>Points</a>
+    <a href="#/comms" data-nav>Comms</a>
+    <a href="#/tasks" data-nav>Tasks</a>
+    <a href="#/admin" data-nav id="nav-admin">Admin</a>
+  </nav>
+  <div class="who" id="who"></div>
+</div>
+<main id="app"></main>
+<script src="app.js"></script>
+</body>
+</html>

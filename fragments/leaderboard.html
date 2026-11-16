@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S2 · Leaderboard</title><style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:#f4f6f8;color:#1a2233}
+.top{background:#0b3d91;color:#fff;padding:12px 16px}.top h1{font-size:16px}
+.tabs{display:flex;margin:12px;background:#e5e9f0;border-radius:10px;padding:3px}
+.tab{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:13px;font-weight:600;color:#556;cursor:pointer}
+.tab.on{background:#fff;color:#0b3d91;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.card{background:#fff;margin:0 12px 12px;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.r{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #eef0f4;font-size:14px}
+.r:last-child{border:0}.rank{width:32px;font-weight:700;color:#889}.nm{flex:1}
+.sc{font-weight:700}.vr{font-size:11px;color:#1c6b1c;margin-left:8px}
+.me{background:#eef3fb}.note{font-size:11px;color:#889;margin:0 12px 12px}
+</style></head><body>
+<div class="top"><h1>Leaderboard · This week</h1></div>
+<div class="tabs">
+  <div class="tab on" onclick="sw(this,'Booth 118')">Booth</div>
+  <div class="tab" onclick="sw(this,'Guntur Mandal')">Mandal</div>
+  <div class="tab" onclick="sw(this,'Guntur West')">Constituency</div>
+</div>
+<div class="card" id="list">
+  <div class="r"><span class="rank">1</span><span class="nm">Lakshmi K</span><span class="vr">97% verified</span><span class="sc">412</span></div>
+  <div class="r me"><span class="rank">2</span><span class="nm">You · #TDP-4471</span><span class="vr">94% verified</span><span class="sc">386</span></div>
+  <div class="r"><span class="rank">3</span><span class="nm">Ravi T</span><span class="vr">88% verified</span><span class="sc">341</span></div>
+  <div class="r"><span class="rank">4</span><span class="nm">Sridevi M</span><span class="vr">91% verified</span><span class="sc">297</span></div>
+  <div class="r"><span class="rank">5</span><span class="nm">Kiran B</span><span class="vr">76% verified</span><span class="sc">254</span></div>
+</div>
+<div class="note">Ranked by verified points only. Unverified submissions don't count until a mandal lead confirms them.</div>
+<script>
+const data={'Booth 118':[['Lakshmi K','97% verified',412],['You · #TDP-4471','94% verified',386],['Ravi T','88% verified',341],['Sridevi M','91% verified',297],['Kiran B','76% verified',254]],
+'Guntur Mandal':[['Booth 118 · aggregate','95% verified',2830],['Booth 121','89% verified',2411],['Booth 116','82% verified',1902],['Booth 124','71% verified',1444]],
+'Guntur West':[['Guntur Mandal','84% verified',8587],['Patamatalanka Mandal','77% verified',6120],['Naidu pet Mandal','69% verified',4388]]};
+function sw(el,scope){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+document.getElementById('list').innerHTML=data[scope].map((r,i)=>`<div class="r${r[0].startsWith('You')?' me':''}"><span class="rank">${i+1}</span><span class="nm">${r[0]}</span><span class="vr">${r[1]}</span><span class="sc">${r[2]}</span></div>`).join('')}
+</script></body></html>

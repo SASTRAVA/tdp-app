@@ -1,1 +1,19 @@
-{ "name": "tdp-app", "private": true, "scripts": { "dev": "pnpm -r --parallel dev", "build": "pnpm -r build", "test": "pnpm -r test" } }
+{
+  "name": "tdp-ecosystem",
+  "version": "0.1.0",
+  "description": "TDP Digital Ecosystem MVP — S1 Public History, S2 Cadre Survey & Rewards, S3 Secure Comms Portal, one identity spine",
+  "type": "commonjs",
+  "scripts": {
+    "seed": "node server/seed.js",
+    "start": "node server/index.js",
+    "test": "node server/test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

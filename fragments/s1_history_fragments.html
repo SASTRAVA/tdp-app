@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<!-- S1 HISTORY EXPERIENCE FRAGMENTS — TDP About Us (Lumen, Content & Media)
+     Self-contained: no external deps. Dark navy / gold identity per PRD §6.1.
+     All data below is compiled from TDP_Complete_1982_to_Present.md + PRD §5/§9.
+     Every record carries source_ids + confidence; conflicts are FLAGGED, not resolved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1 · TDP History Experience — Fragments</title>
+<style>
+  :root{
+    --navy:#0b1526; --panel:#111f38; --panel2:#16294a; --line:#23395e;
+    --gold:#e6b54a; --gold-soft:#f3d38a; --ink:#eef3fb; --muted:#9db0cc;
+    --teal:#5bc8c8; --red:#e8756a; --amber:#e6b54a; --green:#7fcf9b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--navy);color:var(--ink);
+    font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
+  h2{font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+    border-bottom:1px solid var(--line);padding-bottom:.5rem;margin:2.4rem 0 1rem}
+  .wrap{max-width:1080px;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem}
+  .muted{color:var(--muted)}
+  .badge{display:inline-block;font-size:.72rem;padding:.12rem .55rem;border-radius:99px;
+    border:1px solid;vertical-align:middle;white-space:nowrap}
+  .b-primary{color:var(--green);border-color:var(--green)}
+  .b-secondary{color:var(--teal);border-color:var(--teal)}
+  .b-party{color:var(--gold-soft);border-color:var(--gold-soft)}
+  .b-owner{color:var(--amber);border-color:var(--amber)}
+  .b-unresolved{color:var(--red);border-color:var(--red)}
+  .conflict{background:rgba(232,117,106,.12);border-left:3px solid var(--red);
+    padding:.45rem .7rem;border-radius:0 6px 6px 0;margin:.5rem 0;font-size:.86rem}
+  .status{display:inline-block;font-size:.72rem;padding:.14rem .55rem;border-radius:4px;background:var(--panel2)}
+  button{font:inherit}
+
+  /* ---- source popovers ---- */
+  .src{cursor:pointer;color:var(--gold);border-bottom:1px dotted var(--gold)}
+  .popover{position:absolute;z-index:30;width:320px;background:var(--panel2);
+    border:1px solid var(--gold);border-radius:8px;padding:.8rem .9rem;font-size:.85rem;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);display:none}
+  .popover h4{margin:.1rem 0 .3rem;color:var(--gold-soft);font-size:.9rem}
+  .popover dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.15rem .6rem}
+  .popover dt{color:var(--muted)} .popover dd{margin:0;word-break:break-word}
+  .popover a{color:var(--teal)}
+
+  /* ---- timeline ---- */
+  .filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0 1rem}
+  .filters button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);
+    border-radius:99px;padding:.3rem .85rem;cursor:pointer}
+  .filters button[aria-pressed=true]{color:var(--navy);background:var(--gold);border-color:var(--gold);font-weight:600}
+  .tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+  .tl li{position:relative;margin:0 0 .9rem 0;padding:0 0 0 1.2rem}
+  .tl li::before{content:"";position:absolute;left:-7px;top:.45rem;width:12px;height:12px;
+    border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+  .tl .date{color:var(--gold-soft);font-weight:600;font-size:.85rem}
+  .tl .title{font-weight:600}
+  .tl .sum{font-size:.9rem}
+
+  /* ---- election explorer ---- */
+  .toggle{display:inline-flex;border:1px solid var(--gold);border-radius:8px;overflow:hidden;margin:.6rem 0 1rem}
+  .toggle button{background:transparent;color:var(--gold);border:0;padding:.45rem 1rem;cursor:pointer}
+  .toggle button[aria-pressed=true]{background:var(--gold);color:var(--navy);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+  .bar{height:9px;background:var(--panel2);border-radius:5px;overflow:hidden;min-width:80px}
+  .bar i{display:block;height:100%;background:var(--gold)}
+  .denom{color:var(--muted);font-size:.8rem}
+
+  /* ---- programmes ---- */
+  .progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}
+  .prog h3{margin:.1rem 0 .35rem;font-size:1rem;color:var(--gold-soft)}
+  .prog .rows{font-size:.85rem;display:grid;gap:.2rem;margin-top:.5rem}
+  .prog .rows span b{color:var(--muted);font-weight:600}
+
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h2 style="margin-top:1rem">1 · Interactive timeline — 1982 → present</h2>
+<p class="muted">Filter by topic. Conflicting dates/values carry a visible flag; nothing is silently overwritten. Dates marked ⚠ are pending primary verification.</p>
+<div class="filters" id="tlFilters" role="group" aria-label="Timeline topic filters"></div>
+<ul class="tl" id="timeline" aria-live="polite"></ul>
+
+<h2>2 · Election explorer</h2>
+<p class="muted">Jurisdiction is a hard boundary: undivided Andhra Pradesh (294-seat Assembly, pre-2014) is never compared raw against post-bifurcation Andhra Pradesh (175-seat Assembly, 2014 onward). Seats shown as share of the house for that jurisdiction only.</p>
+<div class="toggle" role="group" aria-label="Jurisdiction toggle">
+  <button id="btnUndivided" aria-pressed="true">Undivided AP · 294 seats (1983–2009)</button>
+  <button id="btnPost" aria-pressed="false">Andhra Pradesh · 175 seats (2014–2024)</button>
+</div>
+<div class="card">
+<table id="elections" aria-describedby="elNote">
+  <caption class="muted" id="elNote" style="caption-side:bottom;text-align:left;padding-top:.5rem">
+    Vote shares included only where the compilation carries them; ⚠ = not yet reconciled against ECI statistical report (PRD open item O-01/O-02).</caption>
+  <thead><tr><th scope="col">Year</th><th scope="col">TDP seats</th><th scope="col">Share of house</th><th scope="col">Vote share</th><th scope="col">Confidence</th></tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+
+<h2>3 · Programme status cards</h2>
+<p class="muted">Status taxonomy per PRD §3.1: announced → approved → funded → launched → active → evaluated. Amounts shown only where a dated GO/budget reference exists.</p>
+<div class="progs" id="programmes"></div>
+
+<h2>4 · Source cards</h2>
+<p class="muted">Any <span class="src" data-src="S1">source ID</span> in these fragments opens its provenance. Production binds these to /api/v1/sources/{id}.</p>
+<p class="muted" style="font-size:.8rem">Component notes for Bean: pure HTML/CSS/JS, no framework; data arrays at top of the &lt;script&gt; are drop-in for the repo's API layer; keyboard accessible (popovers open on focus/Enter, Esc closes); colour never encodes status alone (badge text does); reduced-motion respected.</p>
+
+<div class="popover" id="popover" role="dialog" aria-label="Source details"></div>
+</div>
+
+<script>
+/* ================= DATA (drop-in for API layer) ================= */
+const SOURCES = {
+  S1:{publisher:"Telugu Desam Party / Britannica / party records",title:"Party founding date, 29 March 1982",pub:"1982-03-29",url:"teluguhistory.org/en/people/n-t-rama-rao/",state:"Secondary corroborated"},
+  S2:{publisher:"UPI",title:"Rama Rao reinstated",pub:"1984-09-16",url:"upi.com/Archives/1984/09/16/Rama-Rao-reinstated/5111464155200/",state:"Primary verified (contemporaneous wire)"},
+  S3:{publisher:"Election Commission of India",title:"1983 Andhra Pradesh Assembly statistical report (table/page locator pending)",pub:"1983",url:"eci.gov.in/statistical-reports",state:"Unresolved — acquisition in progress (O-01)"},
+  S4:{publisher:"PRS Legislative Research",title:"Profile of the 16th AP Legislative Assembly",pub:"2024",url:"prsindia.org/legislatures/state/vital-stats/profile-of-the-16th-andhra-pradesh-legislative-assembly",state:"Secondary corroborated"},
+  S5:{publisher:"Government of Andhra Pradesh",title:"G.O.Ms.No.43, 13 June 2024 — NTR Bharosa Pension Scheme",pub:"2024-06-13",url:"sspensions.ap.gov.in/SSP/Documents/GO%20MS%2043%2013.06.2024.pdf",state:"Primary verified"},
+  S6:{publisher:"Government of Andhra Pradesh",title:"Thalliki Vandanam Guidelines, G.O.Ms.No.26, 12 June 2025",pub:"2025-06-12",url:"govtschemes.in/.../Thalliki%20Vandanam%20Scheme%20Guidelines.pdf",state:"Secondary corroborated — confirm against govt-hosted original before publish"},
+  S7:{publisher:"Government of Andhra Pradesh (APCFSS)",title:"Swarna Andhra 2047 KPI portal — $2.4T / $42,000 per-capita targets",pub:"2026 access",url:"swarnaandhra.apcfss.in/",state:"Party-supplied / official claim"},
+  S8:{publisher:"Andhra Pradesh High Court",title:"Nadendla Bhaskara Rao v. Government of AP (narrates 16 Aug – 16 Sep 1984)",pub:"later judgment",url:"indiankanoon.org/doc/1581139/",state:"Primary verified"},
+  S9:{publisher:"Project owner (supplied)",title:"Programme names and 2024–26 scheme list",pub:"2026",url:"—",state:"Owner-supplied metadata"}
+};
+const CONFLICT_1983="TDP 1983 tally appears as 199 (The Hindu timeline), 201 (ECI-based tallies) or 202 (some secondary histories). Canonical value pending ECI statistical report. NOT resolved here.";
+
+const TIMELINE=[
+ {d:"1982-03-29",c:"origins",t:"TDP founded by N. T. Rama Rao, Hyderabad",s:"First regional political party in united Andhra Pradesh; 'Telugu vari atma gauravam' framing.",src:["S1"]},
+ {d:"1982-05-28",c:"origins",t:"First public mass meeting",s:"Chikkadapally MLA Quarters, Hyderabad — site commemorated as party birthplace (marked publicly, 2013).",src:["S1"]},
+ {d:"1983-01-05",c:"elections",t:"Assembly election (294-seat undivided AP)",s:"TDP 201/294, 46.3%. ⚠ Conflict: 199 vs 201 vs 202 across sources. "+CONFLICT_1983,src:["S3"],conflict:true},
+ {d:"1983-01-09",c:"leadership",t:"NTR sworn in as Chief Minister",s:"10th CM of AP; first non-Congress government in the state's history, 9 months 10 days after founding.",src:["S1"]},
+ {d:"1983-05",c:"organization",t:"First Mahanadu, Vijayawada",s:"Party's first grand conclave, shortly after first victory (party account).",src:["S1"]},
+ {d:"1983-11-01",c:"governance",t:"AP Lokayukta Act in force",s:"Ombudsman empowered even against the CM; NTR's first legislative act.",src:["S1"]},
+ {d:"1984-08-16",c:"leadership",t:"NTR ministry dismissed; Bhaskara Rao sworn in",s:"Governor Ram Lal dismisses NTR despite 168/294 MLA signatures produced; some accounts date the change to 15 August — flagged, both dated.",src:["S8","S2"],conflict:true},
+ {d:"1984-09-16",c:"leadership",t:"NTR reinstated as Chief Minister",s:"Governor Shankar Dayal Sharma allows floor test; NTR wins it. Bhaskara Rao's stint: 31 days.",src:["S2","S8"]},
+ {d:"1984-12",c:"elections",t:"Lok Sabha: TDP 30 of AP's 42 seats",s:"Largest opposition bloc in the Lok Sabha — first regional party to hold it. ⚠ Some accounts say 31; ECI Vol I is the primary reference.",src:["S3"],conflict:true},
+ {d:"1985-03-05",c:"elections",t:"Mid-term Assembly poll",s:"TDP 202/294 (46.21%). NTR sworn in 9 March 1985 (Hindupur).",src:["S3"]},
+ {d:"1989",c:"elections",t:"Congress wins; TDP to opposition",s:"~74 seats per later Frontline reference — figure not yet reconciled to ECI report.",src:["S3"],conflict:true},
+ {d:"1994",c:"elections",t:"TDP 216/294 — biggest-ever majority",s:"INC 26, CPI 19, CPM 15, BJP 3.",src:["S3"]},
+ {d:"1995-08-24",c:"leadership",t:"Leadership change begins",s:"24–26 August 1995; 163 MLAs confirmed by Speaker. Interpretations differ between party and independent accounts — attributed, not blended.",src:["S1"]},
+ {d:"1995-09-01",c:"leadership",t:"Chandrababu Naidu sworn in as CM",s:"Confidence vote 7 September 1995 with Left + MIM support.",src:["S1"]},
+ {d:"1996-01-18",c:"leadership",t:"N. T. Rama Rao dies",s:"Heart attack, age 72.",src:["S1"]},
+ {d:"1999",c:"elections",t:"Assembly: TDP+BJP return",s:"TDP ~180 + BJP 12; combined vote 47.54%. ⚠ 'Approx' per compilation — reconcile against ECI (O-02).",src:["S3"],conflict:true},
+ {d:"2004",c:"elections",t:"Congress+ landside; TDP 47",s:"Congress+ 226 (INC 185, TRS 26, CPM 9, CPI 6); TDP-BJP vote 39.69%.",src:["S3"]},
+ {d:"2009",c:"elections",t:"Undivided-AP Assembly: INC 157, TDP 92, PRP 16",s:"Last Assembly election of undivided Andhra Pradesh.",src:["S3"]},
+ {d:"2014",c:"elections",t:"Bifurcation; residuary AP Assembly (175)",s:"TDP 102, BJP 4, YSRCP 67, INC 0. Boundary change noted on every post-2014 record.",src:["S4"]},
+ {d:"2019",c:"elections",t:"YSRCP 151; TDP falls to 23/175",s:"TDP vote 21.7%.",src:["S4"]},
+ {d:"2024",c:"elections",t:"Naidu's fourth-term comeback",s:"TDP 135, Janasena 21, BJP 8, YSRCP 11 — NDA 164/175.",src:["S4"]}
+];
+const CATEGORIES={origins:"Origins",elections:"Elections",leadership:"Leadership",governance:"Governance",organization:"Organisation"};
+
+const ELECTIONS=[
+ {y:1983,j:"undivided",seats:201,den:294,vote:"46.3%",conf:"b-secondary",note:"⚠ 199/201/202 conflict (O-01)"},
+ {y:1985,j:"undivided",seats:202,den:294,vote:"46.21%",conf:"b-secondary"},
+ {y:1989,j:"undivided",seats:74,den:294,vote:"—",conf:"b-unresolved",note:"⚠ approx, per Frontline ref"},
+ {y:1994,j:"undivided",seats:216,den:294,vote:"—",conf:"b-secondary"},
+ {y:1999,j:"undivided",seats:180,den:294,vote:"47.54% (TDP+BJP)",conf:"b-unresolved",note:"⚠ 'approx' (O-02)"},
+ {y:2004,j:"undivided",seats:47,den:294,vote:"39.69% (TDP+BJP)",conf:"b-secondary"},
+ {y:2009,j:"undivided",seats:92,den:294,vote:"—",conf:"b-secondary"},
+ {y:2014,j:"ap",seats:102,den:175,vote:"—",conf:"b-secondary",note:"post-bifurcation"},
+ {y:2019,j:"ap",seats:23,den:175,vote:"21.7%",conf:"b-secondary"},
+ {y:2024,j:"ap",seats:135,den:175,vote:"45.6%",conf:"b-secondary"}
+];
+
+const PROGRAMMES=[
+ {n:"NTR Bharosa Pension Scheme",st:"Active",who:"Category-specific pensioners",amt:"Per category — see G.O.Ms.No.43 (not reduced to one universal range)",go:"G.O.Ms.No.43, 13 Jun 2024",asof:"2024-06-13",conf:"b-primary",src:["S5"]},
+ {n:"Thalliki Vandanam",st:"Launched (per 2025-26 guidance)",who:"Eligible schoolchildren",amt:"₹15,000 per eligible child per year",go:"G.O.Ms.No.26, 12 Jun 2025",asof:"2025-06-12",conf:"b-owner",src:["S6"],note:"Confirm against government-hosted original before publish."},
+ {n:"Anna Canteens",st:"Announced",who:"Public",amt:"— pending GO/budget reference",go:"— verification pending",asof:"2026-11",conf:"b-owner",src:["S9"]},
+ {n:"Deepam 2.0",st:"Announced",who:"LPG-connected households",amt:"— pending GO/budget reference",go:"— verification pending",asof:"2026-11",conf:"b-owner",src:["S9"]},
+ {n:"Annadata Sukhibhava",st:"Announced",who:"Farmers",amt:"— pending GO/budget reference",go:"— verification pending",asof:"2026-11",conf:"b-owner",src:["S9"]},
+ {n:"Stree Shakti",st:"Announced",who:"Women / self-help groups",amt:"— pending GO/budget reference",go:"— verification pending",asof:"2026-11",conf:"b-owner",src:["S9"]}
+];
+
+/* ================= TIMELINE ================= */
+let activeCat="all";
+function renderFilters(){
+  const f=document.getElementById("tlFilters");
+  const cats=[["all","All"]].concat(Object.entries(CATEGORIES));
+  f.innerHTML=cats.map(([k,l])=>`<button aria-pressed="${k===activeCat}" data-k="${k}">${l}</button>`).join("");
+  f.querySelectorAll("button").forEach(b=>b.onclick=()=>{activeCat=b.dataset.k;renderFilters();renderTimeline();});
+}
+function renderTimeline(){
+  const ul=document.getElementById("timeline");
+  ul.innerHTML=TIMELINE.filter(e=>activeCat==="all"||e.c===activeCat)
+   .map(e=>`<li><span class="date">${e.d}</span> ${e.src.map(s=>srcRef(s)).join(" ")}
+      ${e.conflict?'<span class="badge b-unresolved">conflict flagged</span>':''}
+      <div class="title">${e.t}</div><div class="sum">${e.s}</div></li>`).join("");
+  bindSrc(ul);
+}
+
+/* ================= ELECTIONS ================= */
+function renderElections(j){
+  const rows=ELECTIONS.filter(e=>e.j===j).map(e=>`
+   <tr><th scope="row">${e.y}</th><td><b>${e.seats}</b> <span class="denom">/ ${e.den}</span>${e.note?`<br><span class="muted" style="font-size:.78rem">${e.note}</span>`:""}</td>
+   <td><div class="bar" role="img" aria-label="${e.seats} of ${e.den} seats"><i style="width:${(e.seats/e.den*100).toFixed(1)}%"></i></div></td>
+   <td>${e.vote}</td><td><span class="badge ${e.conf}">${e.conf.replace("b-","")}</span></td></tr>`).join("");
+  document.querySelector("#elections tbody").innerHTML=rows;
+}
+document.getElementById("btnUndivided").onclick=()=>setJ("undivided");
+document.getElementById("btnPost").onclick=()=>setJ("ap");
+function setJ(j){
+  document.getElementById("btnUndivided").setAttribute("aria-pressed",j==="undivided");
+  document.getElementById("btnPost").setAttribute("aria-pressed",j==="ap");
+  renderElections(j);
+}
+
+/* ================= PROGRAMMES ================= */
+document.getElementById("programmes").innerHTML=PROGRAMMES.map(p=>`
+ <div class="card prog"><h3>${p.n}</h3>
+  <span class="status">${p.st}</span> <span class="badge ${p.conf}">${p.conf.replace("b-","")}</span>
+  <div class="rows">
+   <span><b>Beneficiaries:</b> ${p.who}</span>
+   <span><b>Benefit:</b> ${p.amt}</span>
+   <span><b>Reference:</b> ${p.go} <span class="muted">(as of ${p.asof})</span> ${p.src.map(s=>srcRef(s)).join(" ")}</span>
+   ${p.note?`<span class="conflict">${p.note}</span>`:""}
+  </div></div>`).join("");
+
+/* ================= SOURCE POPOVERS ================= */
+function srcRef(id){return `<span class="src" data-src="${id}" tabindex="0" role="button" aria-haspopup="dialog">[${id}]</span>`;}
+function bindSrc(root){
+  root.querySelectorAll(".src").forEach(el=>{
+    const open=()=>showPopover(el);
+    el.onclick=open; el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
+    el.onfocus=open;
+  });
+}
+function showPopover(el){
+  const s=SOURCES[el.dataset.src], pop=document.getElementById("popover");
+  pop.innerHTML=`<h4>${s.title}</h4><dl>
+   <dt>Publisher</dt><dd>${s.publisher}</dd><dt>Date</dt><dd>${s.pub}</dd>
+   <dt>Locator / URL</dt><dd><a href="https://${s.url.replace(/^https?:\/\//,"")}" target="_blank" rel="noopener">${s.url}</a></dd>
+   <dt>Verification</dt><dd>${s.state}</dd></dl>`;
+  const r=el.getBoundingClientRect();
+  pop.style.display="block";
+  pop.style.top=(window.scrollY+r.bottom+6)+"px";
+  pop.style.left=Math.min(window.scrollX+r.left,window.scrollX+window.innerWidth-340)+"px";
+  const close=e=>{if(!pop.contains(e.target)&&e.target!==el){pop.style.display="none";document.removeEventListener("click",close);document.removeEventListener("keydown",esc);}};
+  const esc=e=>{if(e.key==="Escape"){pop.style.display="none";document.removeEventListener("click",close);document.removeEventListener("keydown",esc);}};
+  setTimeout(()=>{document.addEventListener("click",close);document.addEventListener("keydown",esc);},0);
+}
+
+renderFilters();renderTimeline();renderElections("undivided");bindSrc(document);
+</script>
+</body>
+</html>
