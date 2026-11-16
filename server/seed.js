@@ -29,6 +29,11 @@ async function main() {
   }
 
   // ---- demo users (review harness) ----
+  db.pragma("foreign_keys = OFF");
+  for (const t of ["points_ledger", "field_visits", "survey_questions", "surveys", "messages", "receipts", "tasks", "refresh_tokens", "channels", "users"]) {
+    try { db.prepare(`DELETE FROM ${t}`).run(); } catch {}
+  }
+  db.pragma("foreign_keys = ON");
   db.prepare("DELETE FROM users").run();
   db.prepare("DELETE FROM channels").run();
   db.prepare("DELETE FROM surveys").run();
@@ -82,6 +87,32 @@ async function main() {
   const q = db.prepare("INSERT INTO survey_questions (survey_id, qtext, qtype, options) VALUES (?, ?, ?, ?)");
   for (const [t, ty, o] of qs) q.run(sv, t, ty, o);
 
+  // ---- Tally's 3 seed-ready survey templates (S2 fragment integration) ----
+  const sv0 = db.prepare("INSERT INTO surveys (title, description, created_by, status) VALUES (?, ?, ?, 'open')").run("Household Cadre Baseline", "One per household, booth-level master data. Cadre-set.", man).lastInsertRowid;
+  q.run(sv0, "Total members in household", "text", "[]");
+  q.run(sv0, "How many are registered voters?", "text", "[]");
+  q.run(sv0, "Head of household name", "text", "[]");
+  q.run(sv0, "Contact mobile number", "text", "[]");
+  q.run(sv0, "Household leaning", "single", "[\"Strong TDP\", \"Lean TDP\", \"Undecided\", \"Lean opposition\", \"Strong opposition\"]");
+  q.run(sv0, "Who did the household vote for last election?", "single", "[\"TDP\", \"YSRCP\", \"JSP\", \"BJP\", \"Congress\", \"Other\", \"Prefer not to say\"]");
+  q.run(sv0, "Welfare schemes household currently receives", "multi", "[\"Amma Vodi\", \"Rythu Bharosa\", \"Aarogyasri\", \"Pension\", \"Housing\", \"None\"]");
+  q.run(sv0, "Biggest local issue in one line", "text", "[]");
+  q.run(sv0, "Household location", "text", "[]");
+  q.run(sv0, "Household / doorstep photo", "text", "[]");
+  const sv1 = db.prepare("INSERT INTO surveys (title, description, created_by, status) VALUES (?, ?, ?, 'open')").run("Org Structure & Strength", "Polling of booth/mandal committee structure. Org survey.", man).lastInsertRowid;
+  q.run(sv1, "Booth number", "text", "[]");
+  q.run(sv1, "Does this booth have an active committee?", "single", "[\"Yes, fully functional\", \"Yes, but incomplete\", \"No\"]");
+  q.run(sv1, "Booth committee president (name + membership ID)", "text", "[]");
+  q.run(sv1, "Active cadres who did field work this month", "text", "[]");
+  q.run(sv1, "Positions currently vacant", "multi", "[\"President\", \"Secretary\", \"Youth wing\", \"Mahila wing\", \"Cell convener\", \"None\"]");
+  q.run(sv1, "Committee meetings held in last 90 days", "text", "[]");
+  q.run(sv1, "Biggest organizational gap here", "text", "[]");
+  const sv2 = db.prepare("INSERT INTO surveys (title, description, created_by, status) VALUES (?, ?, ?, 'open')").run("Booth Issue Pulse (weekly)", "Short recurring pulse to keep contact data fresh and catch sentiment shifts.", man).lastInsertRowid;
+  q.run(sv2, "Overall household mood toward TDP this week", "single", "[\"Improving\", \"Same\", \"Worsening\"]");
+  q.run(sv2, "Any new grievance raised?", "single", "[\"Yes\", \"No\"]");
+  q.run(sv2, "If yes, describe", "text", "[]");
+  q.run(sv2, "Opposition activity seen in booth?", "single", "[\"None\", \"Door-to-door\", \"Rally/event\", \"Wall posters/media\", \"Cash/gifts reported\"]");
+  q.run(sv2, "Visit location", "text", "[]");
   // sample activity → points
   const pts = db.prepare("INSERT INTO points_ledger (user_id, points, reason, ref_id) VALUES (?, ?, ?, ?)");
   pts.run(cadre, 25, "survey_completed", sv);

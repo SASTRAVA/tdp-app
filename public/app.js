@@ -55,6 +55,26 @@ const routes = {
 
 window.addEventListener("hashchange", render);
 
+async function renderLeaderDash() {
+  if (!["leader", "admin"].includes(me.role)) { $app.innerHTML = "<h1>Leader Dashboard</h1><div class='card muted small'>Requires leader role or above.</div>"; return; }
+  const { leaderboard } = await api("/leaderboard");
+  const areas = leaderboard.length ? leaderboard : [{ area: me.region || "Unassigned", points: 0, cadres: 0 }];
+  const max = Math.max(...areas.map(a => a.points), 1);
+  const covered = areas.filter(a => a.points > 0);
+  $app.innerHTML = `<h1>Leader Dashboard</h1><p class="sub">Coverage, propaganda gaps, and where to redirect cadre effort.</p>
+    <div class="grid">
+      <div class="card kpi"><div class="big">${covered.length}</div><div class="muted">areas with activity</div></div>
+      <div class="card kpi"><div class="big">${areas.length}</div><div class="muted">areas tracked</div></div>
+      <div class="card kpi"><div class="big">${areas.reduce((t, a) => t + a.cadres, 0)}</div><div class="muted">active cadres</div></div>
+    </div>
+    <div class="card"><h2>Area coverage</h2>${areas.map(a => `
+      <div style="margin:6px 0"><div class="row" style="justify-content:space-between"><b>${esc(a.area || "Unassigned")}</b><span class="small muted">${a.points} pts · ${a.cadres} cadre</span></div>
+      <div class="bar" style="background:#e5e9f0;border-radius:8px;height:10px"><div style="background:var(--ok);height:10px;border-radius:8px;width:${Math.round(a.points / max * 100)}%"></div></div></div>`).join("")}</div>
+    <div class="card"><h2>Propaganda gaps — redirect effort here</h2>${areas.filter(a => !a.points).length ? `<p class="small">No activity recorded in: ${areas.filter(a => !a.points).map(a => `<b>${esc(a.area)}</b>`).join(", ")}.</p>` : '<p class="muted small">No zero-activity areas in the current window.</p>'}</div>
+    <div class="card"><h2>Anomaly watch</h2><p class="muted small">Impossible-displacement and duplicate-response flags surface here once the anomaly feed is wired to the ledger; points on flagged visits are already withheld at capture time.</p></div>`;
+}
+routes["/leader"] = renderLeaderDash;
+
 async function render() {
   const path = location.hash.replace(/^#/, "") || "/history";
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + path));
@@ -62,7 +82,7 @@ async function render() {
   $topbar.classList.remove("hidden");
   document.getElementById("who").innerHTML = `<b>${esc(me.name)}</b><br><span class="small">${esc(me.membership_id)} · ${esc(me.role)}${me.verified ? " · verified" : ""}</span>`;
   document.getElementById("nav-admin").classList.toggle("hidden", !["leader", "admin"].includes(me.role));
-  document.getElementById("nav-comms-guard");
+  document.getElementById("nav-leader").classList.toggle("hidden", !["leader", "admin"].includes(me.role));
   const fn = routes[path] || routes["/history"];
   await fn();
 }
@@ -115,6 +135,19 @@ async function renderHistory() {
       ${e.source_ids.length ? `<div class="srcnote">Sources: ${e.source_ids.map(id => `<a href="#/source-${id}">[${id}]</a>`).join(" ")}</div>` : ""}
     </div>`).join("") : `<p class="muted">No events in this filter.</p>`;
   draw(events);
+  // Programme status cards (S1 fragment)
+  try {
+    const { programmes } = await api("/about/programmes");
+    if (programmes.length) {
+      const pc = document.createElement("div");
+      pc.className = "card"; pc.style.marginBottom = "14px";
+      pc.innerHTML = `<h2>Programme status cards</h2><div class="grid">${programmes.map(p => `
+        <div class="card" style="margin:6px 0"><b>${esc(p.name || p.title || "Programme")}</b>
+        <div class="small muted">${esc(p.announced_date || "")} · <span class="pill ${p.status === "active" ? "ok" : "mut"}">${esc(p.status || "recorded")}</span></div>
+        <div class="small" style="margin-top:4px">${esc(p.summary || p.description || "")}</div></div>`).join("")}</div>`;
+      $app.insertBefore(pc, tl);
+    }
+  } catch { /* programmes optional */ }
   const bar = document.createElement("div");
   bar.className = "row"; bar.style.marginBottom = "14px";
   bar.innerHTML = `<select id="cat" style="max-width:220px"><option value="">All topics</option>${cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select>`;
@@ -213,7 +246,11 @@ async function renderPoints() {
     lb.innerHTML = `<table><tr><th>Area</th><th>Points</th><th>Cadres</th></tr>${leaderboard.map(r => `<tr><td>${esc(r.area || "Unassigned")}</td><td>${r.points}</td><td>${r.cadres}</td></tr>`).join("")}</table>`);
   drawBoard(board.scope);
   document.getElementById("scope").onchange = e => drawBoard(e.target.value);
-  ledger.innerHTML = `<tr><th>Points</th><th>Reason</th><th>When</th></tr>${mine.ledger.map(l => `<tr><td style="color:${l.points > 0 ? "var(--ok)" : "var(--bad)"}">${l.points > 0 ? "+" : ""}${l.points}</td><td>${esc(l.reason)}</td><td class="small muted">${esc(l.created_at)}</td></tr>`).join("")}`;
+  const LEDGER_CLS = { field_visit: "ok", visit_held: "warn", visit_rejected: "bad" };
+  ledger.innerHTML = `<tr><th>Points</th><th>Reason</th><th>When</th></tr>${mine.ledger.map(l => {
+    const neg = l.reason.includes("reject") ? "bad" : l.reason.includes("hold") || l.reason.includes("pending") ? "warn" : l.points > 0 ? "ok" : "bad";
+    return `<tr><td style="color:var(--${neg})">${l.points > 0 ? "+" : ""}${l.points}${l.reason.includes("hold") || l.reason.includes("pending") ? " (pending)" : ""}</td><td>${esc(l.reason)}</td><td class="small muted">${esc(l.created_at)}</td></tr>`;
+  }).join("")}`;
   document.getElementById("logVisit").onclick = () => {
     navigator.geolocation?.getCurrentPosition(async pos => {
       try {
