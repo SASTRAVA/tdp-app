@@ -198,7 +198,12 @@ api.post("/surveys/:id/respond", auth.authMiddleware, (req, res) => {
   const survey = db.prepare("SELECT * FROM surveys WHERE id = ? AND status = 'open'").get(req.params.id);
   if (!survey) return res.status(404).json({ error: "survey not open" });
   const dup = db.prepare("SELECT id FROM survey_responses WHERE survey_id = ? AND user_id = ?").get(survey.id, req.user.id);
-  if (dup) return res.status(409).json({ error: "already responded" });
+  if (dup) {
+    // Duplicate attempts feed the leader anomaly-watch panel — do not award anything.
+    db.prepare("INSERT INTO anomalies (user_id, kind, ref_id, detail) VALUES (?, 'duplicate_response', ?, ?)")
+      .run(req.user.id, survey.id, `repeat response attempt on survey "${survey.title.slice(0, 80)}"`);
+    return res.status(409).json({ error: "already responded" });
+  }
   const { answers, lat, lng } = req.body || {};
   if (!answers || typeof answers !== "object") return res.status(400).json({ error: "answers required" });
   db.prepare("INSERT INTO survey_responses (survey_id, user_id, answers, geotag_lat, geotag_lng) VALUES (?, ?, ?, ?, ?)")
@@ -224,6 +229,10 @@ api.post("/visits", auth.authMiddleware, (req, res) => {
   }
   const info = db.prepare("INSERT INTO field_visits (user_id, booth, lat, lng, households_reached, notes, flagged) VALUES (?, ?, ?, ?, ?, ?, ?)")
     .run(req.user.id, String(booth).slice(0, 60), lat, lng, hh, String(notes || "").slice(0, 300), flagged);
+  if (flagged) {
+    db.prepare("INSERT INTO anomalies (user_id, kind, ref_id, detail) VALUES (?, 'impossible_displacement', ?, ?)")
+      .run(req.user.id, info.lastInsertRowid, `booth ${String(booth).slice(0, 60)}: implied travel exceeds 500 km between consecutive visits`);
+  }
 
   let awarded = 0;
   if (!flagged) {
@@ -243,6 +252,28 @@ api.get("/leaderboard", auth.authMiddleware, (req, res) => {
     FROM points_ledger l JOIN users u ON u.id = l.user_id
     GROUP BY u.region ORDER BY points DESC LIMIT 50`).all();
   res.json({ leaderboard: rows, scope: scope || "region" });
+});
+
+// Anomaly feed: anti-gaming flags (impossible displacement, duplicate response
+// attempts) for the leader anomaly-watch panel. Region-scoped like broadcasts
+// — leaders see their region plus unregioned cadres; admin is statewide.
+api.get("/leader/anomalies", auth.authMiddleware, auth.requireRole("leader"), (req, res) => {
+  let sql = `
+    SELECT a.id, a.kind, a.ref_id, a.detail, a.created_at,
+           u.id AS user_id, u.membership_id, u.name AS cadre, u.region AS cadre_region,
+           CASE a.kind
+             WHEN 'impossible_displacement' THEN (SELECT booth FROM field_visits WHERE id = a.ref_id)
+             WHEN 'duplicate_response' THEN (SELECT title FROM surveys WHERE id = a.ref_id)
+           END AS ref_label
+    FROM anomalies a JOIN users u ON u.id = a.user_id
+    WHERE 1=1`;
+  const args = [];
+  if (req.user.role !== "admin") {
+    sql += " AND (u.region = ? OR u.region IS NULL)";
+    args.push(req.user.region ?? "");
+  }
+  sql += " ORDER BY a.id DESC LIMIT 100";
+  res.json({ anomalies: db.prepare(sql).all(...args) });
 });
 
 // ============ S3: SECURE COMMS (verified cadre only) ============

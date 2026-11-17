@@ -57,7 +57,7 @@ window.addEventListener("hashchange", render);
 
 async function renderLeaderDash() {
   if (!["leader", "admin"].includes(me.role)) { $app.innerHTML = "<h1>Leader Dashboard</h1><div class='card muted small'>Requires leader role or above.</div>"; return; }
-  const { leaderboard } = await api("/leaderboard");
+  const { leaderboard, anomalies } = await Promise.all([api("/leaderboard"), api("/leader/anomalies")]);
   const areas = leaderboard.length ? leaderboard : [{ area: me.region || "Unassigned", points: 0, cadres: 0 }];
   const max = Math.max(...areas.map(a => a.points), 1);
   const covered = areas.filter(a => a.points > 0);
@@ -71,7 +71,7 @@ async function renderLeaderDash() {
       <div style="margin:6px 0"><div class="row" style="justify-content:space-between"><b>${esc(a.area || "Unassigned")}</b><span class="small muted">${a.points} pts · ${a.cadres} cadre</span></div>
       <div class="bar" style="background:#e5e9f0;border-radius:8px;height:10px"><div style="background:var(--ok);height:10px;border-radius:8px;width:${Math.round(a.points / max * 100)}%"></div></div></div>`).join("")}</div>
     <div class="card"><h2>Propaganda gaps — redirect effort here</h2>${areas.filter(a => !a.points).length ? `<p class="small">No activity recorded in: ${areas.filter(a => !a.points).map(a => `<b>${esc(a.area)}</b>`).join(", ")}.</p>` : '<p class="muted small">No zero-activity areas in the current window.</p>'}</div>
-    <div class="card"><h2>Anomaly watch</h2><p class="muted small">Impossible-displacement and duplicate-response flags surface here once the anomaly feed is wired to the ledger; points on flagged visits are already withheld at capture time.</p></div>`;
+    <div class="card"><h2>Anomaly watch</h2>${anomalies.length ? `<table><tr><th>Flag</th><th>Cadre</th><th>Where</th><th>When</th></tr>${anomalies.map(a => `<tr><td>${a.kind === "impossible_displacement" ? "Impossible displacement" : "Duplicate response"}</td><td>${esc(a.cadre)} <span class="small muted">${esc(a.cadre_region || "")}</span></td><td>${esc(a.ref_label || "")}${a.detail ? `<div class="small muted">${esc(a.detail)}</div>` : ""}</td><td class="small muted">${esc(String(a.created_at || "").slice(0, 16))}</td></tr>`).join("")}</table><p class="muted small">Points on flagged visits are withheld at capture time.</p>` : '<p class="muted small">No flags in your region. Impossible-displacement and duplicate-response flags surface here as they happen; points on flagged visits are withheld at capture time.</p>'}</div>`;
 }
 routes["/leader"] = renderLeaderDash;
 

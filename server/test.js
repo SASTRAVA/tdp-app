@@ -71,6 +71,10 @@ async function req(path, { method = "GET", token, body } = {}) {
   const far = await req("/visits", { method: "POST", token: reg2.data.accessToken, body: { booth: "B3", lat: 45.0, lng: 20.0, households: 5 } });
   ok(far.data.flagged === 1 && far.data.pointsAwarded === 0, "impossible displacement flagged, points withheld");
 
+  // duplicate-response anomaly is recorded for the leader feed
+  const dup2 = await req(`/surveys/${sv.id}/respond`, { method: "POST", token: tok, body: { answers: { 1: "0-5" } } });
+  ok(dup2.status === 409, "duplicate survey response rejected again");
+
   // leaderboard
   const lb = await req("/leaderboard?scope=mandal", { token: tok });
   ok(lb.status === 200 && lb.data.leaderboard.length > 0, "leaderboard grouped by mandal");
@@ -93,11 +97,18 @@ async function req(path, { method = "GET", token, body } = {}) {
   const bc = await req("/broadcast", { method: "POST", token: tok, body: { body: "should fail" } });
   ok(bc.status === 403, "cadre blocked from broadcast");
 
+  // anomaly feed: gated on leader+, region-scoped, contains both flag kinds
+  const cadAnom = await req("/leader/anomalies", { token: tok });
+  ok(cadAnom.status === 403, "cadre blocked from anomaly feed");
+
   // leader broadcast + receipts
   const leaderLogin = await req("/auth/login", { method: "POST", body: { phone: "+910000000002", password: "TDPdemo123" } });
   const lt = leaderLogin.data.accessToken;
   const bc2 = await req("/broadcast", { method: "POST", token: lt, body: { body: "Test broadcast for receipts" } });
   ok(bc2.status === 201 && bc2.data.deliveredTo > 0, "leader broadcast delivers");
+  const feed = await req("/leader/anomalies", { token: lt });
+  ok(feed.status === 200 && feed.data.anomalies.some(a => a.kind === "impossible_displacement"), "leader feed shows displacement flag");
+  ok(feed.data.anomalies.some(a => a.kind === "duplicate_response" && a.cadre === "Test Cadre"), "leader feed shows duplicate-response flag");
   const myBc = await req("/broadcasts", { token: tok });
   const mine = myBc.data.broadcasts.find(b => b.id === bc2.data.id);
   ok(mine && mine.delivered_at, "receipt shows delivered");

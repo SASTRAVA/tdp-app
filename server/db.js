@@ -118,6 +118,16 @@ CREATE TABLE IF NOT EXISTS field_visits (
   visit_date  TEXT NOT NULL DEFAULT (datetime('now')),
   flagged     INTEGER NOT NULL DEFAULT 0         -- anti-gaming flag
 );
+-- Anti-gaming flags, recorded at detection time (impossible displacement,
+-- duplicate response attempts). Feeds the leader anomaly-watch panel.
+CREATE TABLE IF NOT EXISTS anomalies (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  kind       TEXT NOT NULL CHECK (kind IN ('impossible_displacement','duplicate_response')),
+  ref_id     INTEGER,                            -- visit/survey id the flag refers to
+  detail     TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS points_ledger (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL REFERENCES users(id),
@@ -169,6 +179,8 @@ CREATE TABLE IF NOT EXISTS delivery_receipts (
 CREATE INDEX IF NOT EXISTS idx_ledger_user ON points_ledger(user_id);
 CREATE INDEX IF NOT EXISTS idx_msgs_channel ON messages(channel_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_visits_user ON field_visits(user_id, visit_date);
+CREATE INDEX IF NOT EXISTS idx_visits_flagged ON field_visits(flagged);
+CREATE INDEX IF NOT EXISTS idx_anomalies_user ON anomalies(user_id);
 `);
 
 module.exports = db;
